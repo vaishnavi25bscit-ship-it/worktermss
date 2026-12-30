@@ -1176,6 +1176,19 @@ class _QuickLearnGrid extends StatelessWidget {
                 onTap: () => AppNavigator.toAwareness(context),
               ),
             ),
+            SizedBox(
+              width: cardWidth,
+              child: _QuickLearnCard(
+                data: const _QuickLearnData(
+                  title: 'Your Responsibilities',
+                  subtitle: 'Agreements, policies & conduct',
+                  icon: Icons.handshake_rounded,
+                  color: Color(0xFF2E5FA8),
+                  section: 0,
+                ),
+                onTap: () => AppNavigator.toResponsibilities(context),
+              ),
+            ),
           ],
         );
       },

@@ -80,6 +80,8 @@ class _LearnScreenState extends State<LearnScreen> {
                       ),
                       const SizedBox(height: 18),
                       const _AwarenessBanner(),
+                      const SizedBox(height: 12),
+                      const _ResponsibilitiesBanner(),
                       const SizedBox(height: 14),
                       const _QuizBanner(),
                       const SizedBox(height: 22),
@@ -254,6 +256,77 @@ class _AwarenessBanner extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     'Pay, leave, working hours, safety and protection in simple sections.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: 11.5,
+                          height: 1.45,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.arrow_forward_rounded, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ResponsibilitiesBanner extends StatelessWidget {
+  const _ResponsibilitiesBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return PressableScale(
+      onTap: () => AppNavigator.toResponsibilities(context),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: <Color>[
+              const Color(0xFF2E5FA8).withValues(alpha: 0.14),
+              p.surface,
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: const Color(0xFF2E5FA8).withValues(alpha: 0.28),
+          ),
+        ),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: const Color(0xFF2E5FA8).withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: const Icon(
+                Icons.handshake_rounded,
+                color: Color(0xFF2E5FA8),
+                size: 23,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Employee Responsibilities',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Agreements, policies, attendance, performance and safety.',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontSize: 11.5,
                           height: 1.45,
