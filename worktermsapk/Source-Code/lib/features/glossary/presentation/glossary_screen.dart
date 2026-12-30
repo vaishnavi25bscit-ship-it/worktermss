@@ -25,6 +25,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
   String _query = '';
   String? _selectedCategory;
   bool _searchFocused = false;
+  _ResultSort _sort = _ResultSort.relevance;
 
   @override
   void initState() {
@@ -75,22 +76,34 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
 
   void _resetFilters() {
     _clearSearch();
-    setState(() => _selectedCategory = null);
+    setState(() {
+      _selectedCategory = null;
+      _sort = _ResultSort.relevance;
+    });
   }
 
   List<GlossaryTerm> get _results {
+    final List<GlossaryTerm> base;
     if (_query.trim().isNotEmpty) {
       final List<GlossaryTerm> found = searchGlossary(_query);
-      if (_selectedCategory == null) return found;
-      return found
-          .where((GlossaryTerm t) => t.categoryId == _selectedCategory)
-          .toList(growable: false);
+      base = _selectedCategory == null
+          ? found
+          : found
+              .where((GlossaryTerm t) => t.categoryId == _selectedCategory)
+              .toList(growable: false);
+    } else if (_selectedCategory != null) {
+      base = termsInCategory(_selectedCategory!);
+    } else {
+      base = List<GlossaryTerm>.of(kGlossaryTerms)
+        ..sort((GlossaryTerm a, GlossaryTerm b) => a.term.compareTo(b.term));
     }
-    if (_selectedCategory != null) {
-      return termsInCategory(_selectedCategory!);
-    }
-    return List<GlossaryTerm>.of(kGlossaryTerms)
+    if (_sort == _ResultSort.relevance) return base;
+    final List<GlossaryTerm> sorted = List<GlossaryTerm>.of(base)
       ..sort((GlossaryTerm a, GlossaryTerm b) => a.term.compareTo(b.term));
+    if (_sort == _ResultSort.za) {
+      return sorted.reversed.toList(growable: false);
+    }
+    return sorted;
   }
 
   @override
@@ -177,9 +190,42 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                               hasQuery
                                   ? '${results.length} ${results.length == 1 ? 'result' : 'results'} for "$_query"'
                                   : _selectedCategory == null
-                                      ? 'All terms · A to Z'
+                                      ? 'All terms'
                                       : '${categoryById(_selectedCategory!).name} · ${results.length} terms',
                               style: Theme.of(context).textTheme.titleSmall,
+                            ),
+                          ),
+                          PopupMenuButton<_ResultSort>(
+                            tooltip: 'Sort results',
+                            initialValue: _sort,
+                            onSelected: ( _ResultSort value) =>
+                                setState(() => _sort = value),
+                            itemBuilder: (BuildContext context) =>
+                                const <PopupMenuEntry<_ResultSort>>[
+                              PopupMenuItem<_ResultSort>(
+                                value: _ResultSort.relevance,
+                                child: Text('Best match'),
+                              ),
+                              PopupMenuItem<_ResultSort>(
+                                value: _ResultSort.az,
+                                child: Text('A to Z'),
+                              ),
+                              PopupMenuItem<_ResultSort>(
+                                value: _ResultSort.za,
+                                child: Text('Z to A'),
+                              ),
+                            ],
+                            icon: Icon(
+                              _sort == _ResultSort.za
+                                  ? Icons.arrow_downward_rounded
+                                  : Icons.sort_by_alpha_rounded,
+                              size: 20,
+                              color: p.textMuted,
+                            ),
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(
+                              minWidth: 36,
+                              minHeight: 36,
                             ),
                           ),
                           if (hasFilters)
@@ -267,6 +313,8 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
     }
   }
 }
+
+enum _ResultSort { relevance, az, za }
 
 class _Header extends StatelessWidget {
   const _Header({required this.total, required this.savedCount});
