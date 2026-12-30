@@ -27,6 +27,47 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<int> onSelectTab;
   final ValueChanged<int>? onOpenLearn;
 
+  Future<void> _confirmClearRecents(
+    BuildContext context,
+    LearningController learning,
+  ) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: const Text('Clear recently viewed?'),
+          content: const Text(
+            'This removes your recently viewed terms shelf. Your mastered terms and bookmarks stay saved.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Clear'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true) return;
+    await learning.clearRecentlyViewed();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Recently viewed terms cleared.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   String _greeting() {
     final int hour = DateTime.now().hour;
     if (hour < 12) return 'Good morning';
@@ -155,7 +196,7 @@ class HomeScreen extends StatelessWidget {
                           title: 'Recently viewed',
                           subtitle: 'Pick up where you left off.',
                           actionLabel: 'Clear',
-                          onAction: learning.clearRecentlyViewed,
+                          onAction: () => _confirmClearRecents(context, learning),
                         ),
                         const SizedBox(height: 12),
                         SizedBox(
