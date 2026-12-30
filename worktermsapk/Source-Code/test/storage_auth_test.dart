@@ -289,6 +289,48 @@ void main() {
       expect(reloaded.practiceAttempts, 3);
     });
 
+    test('resetLearningProgress clears activity but keeps bookmarks and settings',
+        () async {
+      final LearningController learning =
+          LearningController(LocalLearningRepository(storage));
+      await learning.toggleBookmark('ctc');
+      await learning.toggleMastered('ctc');
+      await learning.markGuideRead('right-wages');
+      await learning.markClauseRead('clause-probation');
+      await learning.markScenarioDone('scenario-offer-mismatch');
+      await learning.markViewed('ctc');
+      await learning.addSearch('notice period');
+      await learning.recordQuizResult(16, 20);
+      await learning.recordPracticeResult(5, 6);
+      await learning.setThemeMode(ThemeMode.dark);
+
+      await learning.resetLearningProgress();
+      expect(learning.mastered, isEmpty);
+      expect(learning.readGuides, isEmpty);
+      expect(learning.readClauses, isEmpty);
+      expect(learning.completedScenarios, isEmpty);
+      expect(learning.recentlyViewed, isEmpty);
+      expect(learning.quizBest, 0);
+      expect(learning.quizAttempts, 0);
+      expect(learning.quizLast, 0);
+      expect(learning.practiceBest, 0);
+      expect(learning.practiceAttempts, 0);
+      expect(learning.practiceLast, 0);
+
+      // Unrelated local data survives the reset.
+      expect(learning.isBookmarked('ctc'), isTrue);
+      expect(learning.searchHistory, <String>['notice period']);
+      expect(learning.themeMode, ThemeMode.dark);
+
+      final LearningController reloaded =
+          LearningController(LocalLearningRepository(storage));
+      expect(reloaded.mastered, isEmpty);
+      expect(reloaded.quizAttempts, 0);
+      expect(reloaded.practiceAttempts, 0);
+      expect(reloaded.isBookmarked('ctc'), isTrue);
+      expect(reloaded.themeMode, ThemeMode.dark);
+    });
+
     test('theme, notification preferences and quiz scores persist', () async {
       final LearningController learning = LearningController(LocalLearningRepository(storage));
       expect(learning.themeMode, ThemeMode.system);

@@ -137,6 +137,34 @@ class LearningController extends ChangeNotifier {
     return newBest;
   }
 
+  /// Clears learning activity and scores while keeping bookmarks, search
+  /// history, theme and account details intact.
+  Future<void> resetLearningProgress() async {
+    _mastered.clear();
+    _readGuides.clear();
+    _readClauses.clear();
+    _completedScenarios.clear();
+    _recentlyViewed.clear();
+    _quizBest = 0;
+    _quizAttempts = 0;
+    _quizLast = 0;
+    _practiceBest = 0;
+    _practiceAttempts = 0;
+    _practiceLast = 0;
+    await _repository.writeList(LearningKeys.mastered, _mastered);
+    await _repository.writeList(LearningKeys.guideRead, _readGuides);
+    await _repository.writeList(LearningKeys.clauseRead, _readClauses);
+    await _repository.writeList(LearningKeys.scenariosDone, _completedScenarios);
+    await _repository.writeList(LearningKeys.recentlyViewed, _recentlyViewed);
+    await _repository.writeInt(LearningKeys.quizBest, _quizBest);
+    await _repository.writeInt(LearningKeys.quizAttempts, _quizAttempts);
+    await _repository.writeInt(LearningKeys.quizLast, _quizLast);
+    await _repository.writeInt(LearningKeys.practiceBest, _practiceBest);
+    await _repository.writeInt(LearningKeys.practiceAttempts, _practiceAttempts);
+    await _repository.writeInt(LearningKeys.practiceLast, _practiceLast);
+    notifyListeners();
+  }
+
   Future<void> setThemeMode(ThemeMode mode) async {
     if (_themeMode == mode) return;
     _themeMode = mode;

@@ -205,6 +205,10 @@ class ProgressScreen extends StatelessWidget {
                         onEdit: () => _openEditProfile(context),
                         onLogout: () => _confirmLogout(context),
                       ),
+                      const SizedBox(height: 12),
+                      _ResetProgressCard(
+                        onReset: () => _confirmResetProgress(context),
+                      ),
                       const ApkDownloadButton(topSpacing: 16),
                       const SizedBox(height: 20),
                       _AboutCard(p: p),
@@ -265,6 +269,51 @@ class ProgressScreen extends StatelessWidget {
       AppRoutes.login,
       (Route<dynamic> route) => false,
     );
+  }
+
+  Future<void> _confirmResetProgress(BuildContext context) async {
+    final LearningController learning = context.read<LearningController>();
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: const Text('Reset learning progress?'),
+          content: const Text(
+            'This clears mastered terms, completed guides, clauses and scenarios, '
+            'recently viewed terms, and quiz and practice scores. '
+            'Your bookmarks, account, appearance and search history stay saved.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Keep progress'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: dialogContext.palette.danger,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Reset progress'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true) return;
+    await learning.resetLearningProgress();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Learning progress reset. Your bookmarks are still saved.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 }
 
@@ -1722,6 +1771,72 @@ class _AccountCard extends StatelessWidget {
               ),
               icon: const Icon(Icons.logout_rounded, size: 18),
               label: const Text('Sign out'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ResetProgressCard extends StatelessWidget {
+  const _ResetProgressCard({required this.onReset});
+
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: p.border),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: p.dangerSoft,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.restart_alt_rounded, size: 20, color: p.danger),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Reset learning progress',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Start fresh with mastery, completed topics and scores. Bookmarks and account details remain untouched.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        height: 1.5,
+                      ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: onReset,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: p.danger,
+                    side: BorderSide(color: p.danger.withValues(alpha: 0.4)),
+                  ),
+                  icon: const Icon(Icons.restart_alt_rounded, size: 17),
+                  label: const Text('Reset progress'),
+                ),
+              ],
             ),
           ),
         ],
