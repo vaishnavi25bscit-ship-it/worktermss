@@ -36,6 +36,33 @@ class _TermDetailScreenState extends State<TermDetailScreen> {
     }
   }
 
+  Future<void> _copyTerm(GlossaryTerm term) async {
+    final GlossaryCategory category = categoryById(term.categoryId);
+    final String text = <String>[
+      '${term.term} (${category.name})',
+      '',
+      'Definition: ${term.definition}',
+      '',
+      'In simple words: ${term.simpleExplanation}',
+      '',
+      'Practical example: ${term.example}',
+      '',
+      'Why it matters: ${term.importanceNote}',
+      '',
+      'Shared from WORKTERMS',
+    ].join('\n');
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Copied “${term.term}” to clipboard.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final GlossaryTerm? term = termById(widget.termId);
@@ -96,6 +123,14 @@ class _TermDetailScreenState extends State<TermDetailScreen> {
               ),
             ),
             actions: <Widget>[
+              Center(
+                child: _GlassCircleButton(
+                  tooltip: 'Copy term details',
+                  icon: Icons.copy_all_rounded,
+                  onTap: () => _copyTerm(term),
+                ),
+              ),
+              const SizedBox(width: 8),
               Padding(
                 padding: const EdgeInsets.only(right: 14),
                 child: Center(
