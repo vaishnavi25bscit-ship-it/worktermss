@@ -34,6 +34,32 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
     });
   }
 
+  Future<void> _copyGuide(GuideTopic topic) async {
+    final String points = topic.points
+        .map((String point) => '• $point')
+        .join('\n');
+    final String text = <String>[
+      topic.title,
+      '',
+      'In simple words: ${topic.summary}',
+      '',
+      topic.isRight ? 'What you should know:' : 'What good employers do:',
+      points,
+      '',
+      'Shared from WORKTERMS',
+    ].join('\n');
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Copied “${topic.title}” to clipboard.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final GuideTopic? topic = guideById(widget.guideId);
@@ -98,6 +124,14 @@ class _GuideDetailScreenState extends State<GuideDetailScreen> {
               ),
             ),
             actions: <Widget>[
+              Center(
+                child: _GlassButton(
+                  icon: Icons.copy_all_rounded,
+                  tooltip: 'Copy topic summary',
+                  onTap: () => _copyGuide(topic),
+                ),
+              ),
+              const SizedBox(width: 8),
               Padding(
                 padding: const EdgeInsets.only(right: 14),
                 child: Center(
