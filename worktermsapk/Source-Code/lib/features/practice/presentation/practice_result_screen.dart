@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:workterms/app/routing/app_routes.dart';
@@ -67,6 +68,42 @@ class PracticeResultScreen extends StatelessWidget {
     return p.warning;
   }
 
+  Future<void> _copySummary(BuildContext context) async {
+    final StringBuffer buffer = StringBuffer()
+      ..writeln('WORKTERMS — Glossary Practice Results')
+      ..writeln(
+        'Score: $_correctCount / ${questions.length} ($_percentage%)'
+        '${categoryName == null ? ' · All collections' : ' · $categoryName'}',
+      )
+      ..writeln()
+      ..writeln('Answer review:');
+    for (int i = 0; i < questions.length; i++) {
+      final GlossaryPracticeQuestion question = questions[i];
+      final int? selected = answers[i];
+      final bool correct = selected == question.correctIndex;
+      buffer
+        ..writeln('${i + 1}. ${question.question}')
+        ..writeln('   ${correct ? 'Correct' : 'Incorrect'}: ${question.correctOption}');
+      if (!correct && selected != null && selected < question.options.length) {
+        buffer.writeln('   Your answer: ${question.options[selected]}');
+      }
+      buffer.writeln('   ${question.explanation}');
+    }
+    buffer
+      ..writeln()
+      ..writeln('Shared from WORKTERMS');
+    await Clipboard.setData(ClipboardData(text: buffer.toString()));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Practice results copied to clipboard.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -77,6 +114,14 @@ class PracticeResultScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Practice Results'),
         automaticallyImplyLeading: false,
+        actions: <Widget>[
+          IconButton(
+            tooltip: 'Copy practice summary',
+            onPressed: () => _copySummary(context),
+            icon: const Icon(Icons.copy_all_rounded),
+          ),
+          const SizedBox(width: 4),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
