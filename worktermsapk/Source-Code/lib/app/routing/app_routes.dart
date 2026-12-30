@@ -11,6 +11,7 @@ import 'package:workterms/features/learn/presentation/clause_detail_screen.dart'
 import 'package:workterms/features/learn/presentation/guide_detail_screen.dart';
 import 'package:workterms/features/learn/presentation/scenario_detail_screen.dart';
 import 'package:workterms/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:workterms/features/practice/presentation/glossary_practice_screen.dart';
 import 'package:workterms/features/quiz/presentation/quiz_screen.dart';
 import 'package:workterms/features/splash/presentation/splash_screen.dart';
 
@@ -26,6 +27,7 @@ class AppRoutes {
   static const String term = '/term';
   static const String category = '/category';
   static const String quiz = '/quiz';
+  static const String practice = '/practice';
   static const String guide = '/guide';
   static const String clause = '/clause';
   static const String scenario = '/scenario';
@@ -71,6 +73,10 @@ class AppNavigator {
 
   static void toQuiz(BuildContext context) {
     Navigator.of(context).pushNamed(AppRoutes.quiz);
+  }
+
+  static void toPractice(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.practice);
   }
 
   static void toGuide(BuildContext context, String guideId) {
@@ -132,6 +138,8 @@ class AppRouter {
         );
       case AppRoutes.quiz:
         return _build(const QuizScreen(), settings);
+      case AppRoutes.practice:
+        return _build(const GlossaryPracticeScreen(), settings);
       case AppRoutes.guide:
         return _build(GuideDetailScreen(guideId: arg ?? ''), settings);
       case AppRoutes.clause:

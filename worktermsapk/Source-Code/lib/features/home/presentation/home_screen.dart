@@ -1189,6 +1189,19 @@ class _QuickLearnGrid extends StatelessWidget {
                 onTap: () => AppNavigator.toResponsibilities(context),
               ),
             ),
+            SizedBox(
+              width: cardWidth,
+              child: _QuickLearnCard(
+                data: const _QuickLearnData(
+                  title: 'Glossary Practice',
+                  subtitle: 'MCQs with instant explanations',
+                  icon: Icons.fitness_center_rounded,
+                  color: Color(0xFFB8892B),
+                  section: 0,
+                ),
+                onTap: () => AppNavigator.toPractice(context),
+              ),
+            ),
           ],
         );
       },

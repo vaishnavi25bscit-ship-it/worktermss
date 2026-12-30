@@ -82,6 +82,8 @@ class _LearnScreenState extends State<LearnScreen> {
                       const _AwarenessBanner(),
                       const SizedBox(height: 12),
                       const _ResponsibilitiesBanner(),
+                      const SizedBox(height: 12),
+                      const _PracticeBanner(),
                       const SizedBox(height: 14),
                       const _QuizBanner(),
                       const SizedBox(height: 22),
@@ -337,6 +339,76 @@ class _ResponsibilitiesBanner extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             const Icon(Icons.arrow_forward_rounded, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PracticeBanner extends StatelessWidget {
+  const _PracticeBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final LearningController learning = context.watch<LearningController>();
+    final bool hasAttempts = learning.practiceAttempts > 0;
+    return PressableScale(
+      onTap: () => AppNavigator.toPractice(context),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: p.goldSoft,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: p.gold.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: p.gold.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Icon(
+                Icons.fitness_center_rounded,
+                color: p.gold,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Glossary Practice',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    hasAttempts
+                        ? 'Best ${learning.practiceBest}% · ${learning.practiceAttempts} ${learning.practiceAttempts == 1 ? 'session' : 'sessions'} · Test your term knowledge'
+                        : 'Multiple-choice term practice with instant answers and explanations.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: 11.5,
+                          height: 1.45,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              hasAttempts ? Icons.refresh_rounded : Icons.play_arrow_rounded,
+              size: 20,
+              color: p.gold,
+            ),
           ],
         ),
       ),

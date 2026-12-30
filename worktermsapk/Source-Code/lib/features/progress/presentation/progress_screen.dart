@@ -11,6 +11,7 @@ import 'package:workterms/core/widgets/section_header.dart';
 import 'package:workterms/data/content/category_data.dart';
 import 'package:workterms/data/content/clause_data.dart';
 import 'package:workterms/data/content/glossary_data.dart';
+import 'package:workterms/data/content/glossary_practice_data.dart';
 import 'package:workterms/data/content/guide_data.dart';
 import 'package:workterms/data/models/agreement_clause.dart';
 import 'package:workterms/data/models/glossary_term.dart';
@@ -116,6 +117,8 @@ class ProgressScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 18),
                       _QuizScoreCard(learning: learning),
+                      const SizedBox(height: 12),
+                      _PracticeScoreCard(learning: learning),
                       const SizedBox(height: 24),
                       const SectionHeader(
                         title: 'Completed topics',
@@ -802,6 +805,110 @@ class _QuizScoreCard extends StatelessWidget {
                   value: hasAttempts
                       ? '${(learning.quizBest * 20 / 100).round()}'
                       : '—',
+                  color: const Color(0xFF1F8A70),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PracticeScoreCard extends StatelessWidget {
+  const _PracticeScoreCard({required this.learning});
+
+  final LearningController learning;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    final bool hasAttempts = learning.practiceAttempts > 0;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: p.border),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: p.shadow,
+            blurRadius: 16,
+            offset: const Offset(0, 7),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: p.goldSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  Icons.fitness_center_rounded,
+                  size: 20,
+                  color: p.gold,
+                ),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Glossary Practice',
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      hasAttempts
+                          ? '${learning.practiceAttempts} ${learning.practiceAttempts == 1 ? 'session' : 'sessions'} completed'
+                          : 'Not practised yet',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRoutes.practice),
+                child: Text(hasAttempts ? 'Practise' : 'Start'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _MiniScore(
+                  label: 'Best score',
+                  value: hasAttempts ? '${learning.practiceBest}%' : '—',
+                  color: p.gold,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _MiniScore(
+                  label: 'Last score',
+                  value: hasAttempts ? '${learning.practiceLast}%' : '—',
+                  color: const Color(0xFF2E5FA8),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _MiniScore(
+                  label: 'Question bank',
+                  value: '${kGlossaryPracticeQuestions.length}',
                   color: const Color(0xFF1F8A70),
                 ),
               ),
