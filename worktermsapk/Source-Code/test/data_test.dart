@@ -4,6 +4,8 @@ import 'package:workterms/data/content/clause_data.dart';
 import 'package:workterms/data/content/glossary_data.dart';
 import 'package:workterms/data/content/guide_data.dart';
 import 'package:workterms/data/content/rights_awareness_data.dart';
+import 'package:workterms/data/content/employee_responsibilities_data.dart';
+import 'package:workterms/data/models/employee_responsibility.dart';
 import 'package:workterms/data/models/glossary_term.dart';
 import 'package:workterms/data/models/rights_awareness.dart';
 import 'package:workterms/data/models/work_scenario.dart';
@@ -188,6 +190,51 @@ void main() {
         expect(rightsAwarenessById(section.id)?.id, section.id);
       }
       expect(rightsAwarenessById('missing'), isNull);
+    });
+  });
+
+  group('Employee responsibilities data', () {
+    test('covers agreements, policies, time, performance and safety', () {
+      expect(kEmployeeResponsibilitySections.length, 5);
+      final Set<String> ids = kEmployeeResponsibilitySections
+          .map((EmployeeResponsibilitySection s) => s.id)
+          .toSet();
+      expect(ids.length, kEmployeeResponsibilitySections.length);
+      final String all = kEmployeeResponsibilitySections
+          .map((EmployeeResponsibilitySection s) => '${s.title} ${s.summary}')
+          .join(' | ')
+          .toLowerCase();
+      for (final String topic in <String>[
+        'agreement',
+        'policies',
+        'attendance',
+        'performance',
+        'safety',
+      ]) {
+        expect(all, contains(topic));
+      }
+    });
+
+    test('every responsibility section has examples and valid links', () {
+      final Set<String> guideIds =
+          kAllGuides.map((GuideTopic g) => g.id).toSet();
+      for (final EmployeeResponsibilitySection section
+          in kEmployeeResponsibilitySections) {
+        expect(section.overview.trim(), isNotEmpty, reason: section.id);
+        expect(section.obligations.length, greaterThanOrEqualTo(4),
+            reason: section.id);
+        expect(section.agreementExample.trim(), isNotEmpty, reason: section.id);
+        expect(section.policyExample.trim(), isNotEmpty, reason: section.id);
+        expect(section.actionSteps.length, greaterThanOrEqualTo(3),
+            reason: section.id);
+        expect(guideIds, contains(section.relatedGuideId), reason: section.id);
+        for (final String termId in section.relatedTermIds) {
+          expect(termById(termId), isNotNull,
+              reason: '${section.id} links to missing term $termId');
+        }
+        expect(employeeResponsibilityById(section.id)?.id, section.id);
+      }
+      expect(employeeResponsibilityById('missing'), isNull);
     });
   });
 
