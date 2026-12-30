@@ -86,6 +86,36 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
     });
   }
 
+  Future<void> _confirmClearSearchHistory() async {
+    final LearningController learning = context.read<LearningController>();
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: const Text('Clear recent searches?'),
+          content: const Text(
+            'This removes your saved search phrases from this device. Your bookmarks and learning progress stay intact.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Keep history'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Clear history'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true) return;
+    await learning.clearSearchHistory();
+  }
+
   List<GlossaryTerm> get _results {
     final List<GlossaryTerm> base;
     if (_query.trim().isNotEmpty) {
@@ -186,7 +216,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                           history: learning.searchHistory,
                           onSelected: _applySearch,
                           onRemove: (String q) => learning.removeSearch(q),
-                          onClearAll: learning.clearSearchHistory,
+                          onClearAll: _confirmClearSearchHistory,
                         ),
                       ],
                       const SizedBox(height: 22),
