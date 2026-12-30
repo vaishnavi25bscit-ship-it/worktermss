@@ -25,6 +25,7 @@ class CategoryTermsScreen extends StatefulWidget {
 class _CategoryTermsScreenState extends State<CategoryTermsScreen> {
   final TextEditingController _controller = TextEditingController();
   String _query = '';
+  bool _needsReviewOnly = false;
 
   @override
   void dispose() {
@@ -38,10 +39,15 @@ class _CategoryTermsScreenState extends State<CategoryTermsScreen> {
     final GlossaryCategory category =
         kCategories.firstWhere((GlossaryCategory c) => c.id == categoryId);
     final List<GlossaryTerm> allTerms = termsInCategory(categoryId);
-    final List<GlossaryTerm> terms = _query.trim().isEmpty
+    final LearningController learning = context.watch<LearningController>();
+    final List<GlossaryTerm> baseTerms = _query.trim().isEmpty
         ? allTerms
         : searchGlossary(_query, categoryId: categoryId);
-    final LearningController learning = context.watch<LearningController>();
+    final List<GlossaryTerm> terms = _needsReviewOnly
+        ? baseTerms
+            .where((GlossaryTerm t) => !learning.isMastered(t.id))
+            .toList(growable: false)
+        : baseTerms;
     final int mastered = allTerms
         .where((GlossaryTerm t) => learning.isMastered(t.id))
         .length;
@@ -199,6 +205,33 @@ class _CategoryTermsScreenState extends State<CategoryTermsScreen> {
                           ),
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      FilterChip(
+                        selected: _needsReviewOnly,
+                        onSelected: (bool value) =>
+                            setState(() => _needsReviewOnly = value),
+                        avatar: Icon(
+                          _needsReviewOnly
+                              ? Icons.school_rounded
+                              : Icons.school_outlined,
+                          size: 16,
+                          color: _needsReviewOnly
+                              ? category.accent
+                              : context.palette.textMuted,
+                        ),
+                        label: Text(
+                          'Needs review (${allTerms.length - mastered})',
+                        ),
+                        showCheckmark: false,
+                        visualDensity: VisualDensity.compact,
+                        selectedColor:
+                            category.accent.withValues(alpha: 0.13),
+                        side: BorderSide(
+                          color: _needsReviewOnly
+                              ? category.accent.withValues(alpha: 0.45)
+                              : context.palette.border,
+                        ),
+                      ),
                       const SizedBox(height: 22),
                       SectionHeader(
                         title: _query.trim().isEmpty
@@ -230,13 +263,17 @@ class _CategoryTermsScreenState extends State<CategoryTermsScreen> {
                               ),
                               const SizedBox(height: 10),
                               Text(
-                                'No terms match "$_query" in ${category.name}.',
+                                _query.trim().isEmpty
+                                    ? 'Nothing left to review'
+                                    : 'No terms match "$_query" in ${category.name}.',
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Try a shorter keyword or clear the search to see all ${allTerms.length} terms.',
+                                _query.trim().isEmpty
+                                    ? 'You have marked every term in ${category.name} as understood. Turn off the review filter to browse them again.'
+                                    : 'Try a shorter keyword or clear the search to see all ${allTerms.length} terms.',
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
@@ -244,7 +281,10 @@ class _CategoryTermsScreenState extends State<CategoryTermsScreen> {
                               TextButton.icon(
                                 onPressed: () {
                                   _controller.clear();
-                                  setState(() => _query = '');
+                                  setState(() {
+                                    _query = '';
+                                    _needsReviewOnly = false;
+                                  });
                                 },
                                 icon: const Icon(Icons.restart_alt_rounded),
                                 label: const Text('Show all terms'),
