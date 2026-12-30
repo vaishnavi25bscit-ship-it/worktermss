@@ -3,7 +3,9 @@ import 'package:workterms/data/content/category_data.dart';
 import 'package:workterms/data/content/clause_data.dart';
 import 'package:workterms/data/content/glossary_data.dart';
 import 'package:workterms/data/content/guide_data.dart';
+import 'package:workterms/data/content/rights_awareness_data.dart';
 import 'package:workterms/data/models/glossary_term.dart';
+import 'package:workterms/data/models/rights_awareness.dart';
 import 'package:workterms/data/models/work_scenario.dart';
 import 'package:workterms/data/content/quiz_data.dart';
 import 'package:workterms/data/content/scenario_data.dart';
@@ -139,6 +141,53 @@ void main() {
         total += terms.length;
       }
       expect(total, kGlossaryTerms.length);
+    });
+  });
+
+  group('Employee rights awareness data', () {
+    test('covers salary, leave, working hours, safety and protection', () {
+      final Set<String> ids =
+          kRightsAwarenessSections.map((RightsAwarenessSection s) => s.id).toSet();
+      expect(ids.length, kRightsAwarenessSections.length);
+      expect(kRightsAwarenessSections.length, 5);
+
+      final String all = kRightsAwarenessSections
+          .map((RightsAwarenessSection s) => '${s.title} ${s.summary}')
+          .join(' | ')
+          .toLowerCase();
+      for (final String topic in <String>[
+        'salary',
+        'leave',
+        'working hours',
+        'safety',
+        'protection',
+      ]) {
+        expect(all, contains(topic));
+      }
+    });
+
+    test('every awareness section has complete content and working links', () {
+      final Set<String> guideIds =
+          kAllGuides.map((GuideTopic g) => g.id).toSet();
+      for (final RightsAwarenessSection section in kRightsAwarenessSections) {
+        expect(section.title.trim(), isNotEmpty, reason: section.id);
+        expect(section.eyebrow.trim(), isNotEmpty, reason: section.id);
+        expect(section.summary.trim(), isNotEmpty, reason: section.id);
+        expect(section.overview.trim(), isNotEmpty, reason: section.id);
+        expect(section.example.trim(), isNotEmpty, reason: section.id);
+        expect(section.employerDuty.trim(), isNotEmpty, reason: section.id);
+        expect(section.rights.length, greaterThanOrEqualTo(4), reason: section.id);
+        expect(section.actionSteps.length, greaterThanOrEqualTo(3),
+            reason: section.id);
+        expect(guideIds, contains(section.relatedGuideId), reason: section.id);
+        expect(section.relatedTermIds, isNotEmpty, reason: section.id);
+        for (final String termId in section.relatedTermIds) {
+          expect(termById(termId), isNotNull,
+              reason: '${section.id} links to missing term $termId');
+        }
+        expect(rightsAwarenessById(section.id)?.id, section.id);
+      }
+      expect(rightsAwarenessById('missing'), isNull);
     });
   });
 
