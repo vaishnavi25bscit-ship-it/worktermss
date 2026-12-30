@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:workterms/app/routing/app_routes.dart';
@@ -54,6 +55,38 @@ class QuizResultScreen extends StatelessWidget {
     return p.warning;
   }
 
+  Future<void> _copySummary(BuildContext context) async {
+    final StringBuffer buffer = StringBuffer()
+      ..writeln('WORKTERMS — Knowledge Check Results')
+      ..writeln('Score: $score / $total ($_percentage%)')
+      ..writeln()
+      ..writeln('Answer review:');
+    for (int i = 0; i < kQuizQuestions.length; i++) {
+      final QuizQuestion question = kQuizQuestions[i];
+      final int? selected = answers[i];
+      final bool correct = selected == question.correctIndex;
+      buffer
+        ..writeln('${i + 1}. ${question.question}')
+        ..writeln('   ${correct ? 'Correct' : 'Incorrect'}: ${question.options[question.correctIndex]}');
+      if (!correct && selected != null) {
+        buffer.writeln('   Your answer: ${question.options[selected]}');
+      }
+    }
+    buffer
+      ..writeln()
+      ..writeln('Shared from WORKTERMS');
+    await Clipboard.setData(ClipboardData(text: buffer.toString()));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('Quiz results copied to clipboard.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -64,6 +97,14 @@ class QuizResultScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Quiz Results'),
         automaticallyImplyLeading: false,
+        actions: <Widget>[
+          IconButton(
+            tooltip: 'Copy quiz summary',
+            onPressed: () => _copySummary(context),
+            icon: const Icon(Icons.copy_all_rounded),
+          ),
+          const SizedBox(width: 4),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
