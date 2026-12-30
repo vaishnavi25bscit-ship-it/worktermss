@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:workterms/app/routing/app_routes.dart';
@@ -41,6 +42,32 @@ class _ScenarioDetailScreenState extends State<ScenarioDetailScreen> {
       _selected = null;
       _checked = false;
     });
+  }
+
+  Future<void> _copyScenario(WorkScenario scenario) async {
+    final StringBuffer buffer = StringBuffer()
+      ..writeln(scenario.title)
+      ..writeln('(${scenario.category})')
+      ..writeln()
+      ..writeln('Situation: ${scenario.situation}')
+      ..writeln()
+      ..writeln(scenario.question);
+    for (int i = 0; i < scenario.choices.length; i++) {
+      buffer.writeln('${String.fromCharCode(65 + i)}. ${scenario.choices[i]}');
+    }
+    buffer
+      ..writeln()
+      ..writeln('Shared from WORKTERMS');
+    await Clipboard.setData(ClipboardData(text: buffer.toString()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Copied “${scenario.title}” to clipboard.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   @override
@@ -88,6 +115,11 @@ class _ScenarioDetailScreenState extends State<ScenarioDetailScreen> {
       appBar: AppBar(
         title: const Text('Real-life Scenario'),
         actions: <Widget>[
+          IconButton(
+            tooltip: 'Copy scenario',
+            onPressed: () => _copyScenario(scenario),
+            icon: const Icon(Icons.copy_all_rounded),
+          ),
           if (done)
             Padding(
               padding: const EdgeInsets.only(right: 16),
