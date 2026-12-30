@@ -78,7 +78,9 @@ class _LearnScreenState extends State<LearnScreen> {
                         'Know your rights, understand employer duties, decode clauses and practise real situations.',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 18),
+                      const _AwarenessBanner(),
+                      const SizedBox(height: 14),
                       const _QuizBanner(),
                       const SizedBox(height: 22),
                       _SectionTabs(
@@ -196,6 +198,77 @@ class _LearnScreenState extends State<LearnScreen> {
         2 => 'Work Agreement Clauses',
         _ => 'Real-life Scenarios',
       };
+}
+
+class _AwarenessBanner extends StatelessWidget {
+  const _AwarenessBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return PressableScale(
+      onTap: () => AppNavigator.toAwareness(context),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: <Color>[
+              const Color(0xFF1F8A70).withValues(alpha: 0.16),
+              p.surface,
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: const Color(0xFF1F8A70).withValues(alpha: 0.3),
+          ),
+        ),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: const Color(0xFF1F8A70).withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: const Icon(
+                Icons.verified_user_rounded,
+                color: Color(0xFF1F8A70),
+                size: 23,
+              ),
+            ),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    'Employee Rights Awareness',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Pay, leave, working hours, safety and protection in simple sections.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: 11.5,
+                          height: 1.45,
+                        ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Icon(Icons.arrow_forward_rounded, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _QuizBanner extends StatelessWidget {

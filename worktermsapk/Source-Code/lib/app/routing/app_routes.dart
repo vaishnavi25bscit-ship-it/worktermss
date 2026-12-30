@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:workterms/features/awareness/presentation/rights_awareness_screen.dart';
 import 'package:workterms/features/auth/presentation/login_screen.dart';
 import 'package:workterms/features/auth/presentation/register_screen.dart';
 import 'package:workterms/features/glossary/presentation/category_terms_screen.dart';
@@ -27,6 +28,7 @@ class AppRoutes {
   static const String guide = '/guide';
   static const String clause = '/clause';
   static const String scenario = '/scenario';
+  static const String awareness = '/awareness';
 }
 
 /// Builds every route with a consistent, light-weight fade + slide transition.
@@ -81,6 +83,10 @@ class AppNavigator {
     Navigator.of(context).pushNamed(AppRoutes.scenario, arguments: scenarioId);
   }
 
+  static void toAwareness(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.awareness);
+  }
+
   static void back(BuildContext context) {
     if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
@@ -126,6 +132,8 @@ class AppRouter {
         return _build(ClauseDetailScreen(clauseId: arg ?? ''), settings);
       case AppRoutes.scenario:
         return _build(ScenarioDetailScreen(scenarioId: arg ?? ''), settings);
+      case AppRoutes.awareness:
+        return _build(const RightsAwarenessScreen(), settings);
       default:
         return _build(const SplashScreen(), settings, fadeOnly: true);
     }
