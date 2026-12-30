@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:workterms/app/routing/app_routes.dart';
@@ -34,6 +35,34 @@ class _ClauseDetailScreenState extends State<ClauseDetailScreen> {
       if (!mounted) return;
       context.read<LearningController>().markClauseRead(id);
     });
+  }
+
+  Future<void> _copyClause(AgreementClause clause) async {
+    final String points = clause.keyPoints
+        .map((String point) => '• $point')
+        .join('\n');
+    final String text = <String>[
+      clause.title,
+      '',
+      'In simple words: ${clause.simpleMeaning}',
+      '',
+      'Example clause: ${clause.example}',
+      '',
+      'Key points to check:',
+      points,
+      '',
+      'Shared from WORKTERMS',
+    ].join('\n');
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Copied “${clause.title}” to clipboard.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   @override
@@ -81,6 +110,11 @@ class _ClauseDetailScreenState extends State<ClauseDetailScreen> {
       appBar: AppBar(
         title: const Text('Agreement Clause'),
         actions: <Widget>[
+          IconButton(
+            tooltip: 'Copy clause details',
+            onPressed: () => _copyClause(clause),
+            icon: const Icon(Icons.copy_all_rounded),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: BookmarkButton(
