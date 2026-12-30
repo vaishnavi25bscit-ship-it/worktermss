@@ -25,6 +25,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
   String _query = '';
   String? _selectedCategory;
   bool _searchFocused = false;
+  bool _bookmarkedOnly = false;
   _ResultSort _sort = _ResultSort.relevance;
 
   @override
@@ -78,6 +79,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
     _clearSearch();
     setState(() {
       _selectedCategory = null;
+      _bookmarkedOnly = false;
       _sort = _ResultSort.relevance;
     });
   }
@@ -113,10 +115,16 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
     final bool hasQuery = _query.trim().isNotEmpty;
     final List<String> suggestions =
         hasQuery ? searchSuggestions(_query, limit: 5) : const <String>[];
-    final List<GlossaryTerm> results = _results;
+    final List<GlossaryTerm> allResults = _results;
+    final List<GlossaryTerm> results = _bookmarkedOnly
+        ? allResults
+            .where((GlossaryTerm term) => learning.isBookmarked(term.id))
+            .toList(growable: false)
+        : allResults;
     final bool showSuggestions =
         hasQuery && suggestions.isNotEmpty && _searchFocused;
-    final bool hasFilters = hasQuery || _selectedCategory != null;
+    final bool hasFilters =
+        hasQuery || _selectedCategory != null || _bookmarkedOnly;
 
     return SafeArea(
       bottom: false,
@@ -239,6 +247,36 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                                 minimumSize: const Size(0, 34),
                               ),
                             ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: <Widget>[
+                          FilterChip(
+                            selected: _bookmarkedOnly,
+                            onSelected: (bool value) =>
+                                setState(() => _bookmarkedOnly = value),
+                            avatar: Icon(
+                              _bookmarkedOnly
+                                  ? Icons.bookmark_rounded
+                                  : Icons.bookmark_border_rounded,
+                              size: 16,
+                              color: _bookmarkedOnly ? p.gold : p.textMuted,
+                            ),
+                            label: Text(
+                              'Saved terms (${learning.savedIdsOf(BookmarkKind.term).length})',
+                            ),
+                            showCheckmark: false,
+                            visualDensity: VisualDensity.compact,
+                            selectedColor: p.goldSoft,
+                            side: BorderSide(
+                              color: _bookmarkedOnly
+                                  ? p.gold.withValues(alpha: 0.5)
+                                  : p.border,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -978,7 +1016,9 @@ class _NoResults extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            'No terms matched "${query.trim()}"',
+            query.trim().isEmpty
+                ? 'No saved terms in this view'
+                : 'No terms matched "${query.trim()}"',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
@@ -986,7 +1026,9 @@ class _NoResults extends StatelessWidget {
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 430),
             child: Text(
-              'We could not find that word or phrase in the glossary. Try a shorter keyword, check the spelling, or explore one of these popular terms.',
+              query.trim().isEmpty
+                  ? 'None of the terms in this collection are bookmarked yet. Save a term with its bookmark icon, or reset the filter to browse everything.'
+                  : 'We could not find that word or phrase in the glossary. Try a shorter keyword, check the spelling, or explore one of these popular terms.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
