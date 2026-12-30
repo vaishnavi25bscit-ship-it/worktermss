@@ -26,6 +26,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
   String? _selectedCategory;
   bool _searchFocused = false;
   bool _bookmarkedOnly = false;
+  bool _masteredOnly = false;
   _ResultSort _sort = _ResultSort.relevance;
 
   @override
@@ -80,6 +81,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
     setState(() {
       _selectedCategory = null;
       _bookmarkedOnly = false;
+      _masteredOnly = false;
       _sort = _ResultSort.relevance;
     });
   }
@@ -116,15 +118,17 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
     final List<String> suggestions =
         hasQuery ? searchSuggestions(_query, limit: 5) : const <String>[];
     final List<GlossaryTerm> allResults = _results;
-    final List<GlossaryTerm> results = _bookmarkedOnly
-        ? allResults
-            .where((GlossaryTerm term) => learning.isBookmarked(term.id))
-            .toList(growable: false)
-        : allResults;
+    final List<GlossaryTerm> results = allResults
+        .where((GlossaryTerm term) =>
+            (!_bookmarkedOnly || learning.isBookmarked(term.id)) &&
+            (!_masteredOnly || learning.isMastered(term.id)))
+        .toList(growable: false);
     final bool showSuggestions =
         hasQuery && suggestions.isNotEmpty && _searchFocused;
-    final bool hasFilters =
-        hasQuery || _selectedCategory != null || _bookmarkedOnly;
+    final bool hasFilters = hasQuery ||
+        _selectedCategory != null ||
+        _bookmarkedOnly ||
+        _masteredOnly;
 
     return SafeArea(
       bottom: false,
@@ -274,6 +278,30 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                             side: BorderSide(
                               color: _bookmarkedOnly
                                   ? p.gold.withValues(alpha: 0.5)
+                                  : p.border,
+                            ),
+                          ),
+                          FilterChip(
+                            selected: _masteredOnly,
+                            onSelected: (bool value) =>
+                                setState(() => _masteredOnly = value),
+                            avatar: Icon(
+                              _masteredOnly
+                                  ? Icons.check_circle_rounded
+                                  : Icons.check_circle_outline_rounded,
+                              size: 16,
+                              color:
+                                  _masteredOnly ? p.success : p.textMuted,
+                            ),
+                            label: Text(
+                              'Understood (${learning.masteredCount})',
+                            ),
+                            showCheckmark: false,
+                            visualDensity: VisualDensity.compact,
+                            selectedColor: p.successSoft,
+                            side: BorderSide(
+                              color: _masteredOnly
+                                  ? p.success.withValues(alpha: 0.5)
                                   : p.border,
                             ),
                           ),
@@ -1017,7 +1045,7 @@ class _NoResults extends StatelessWidget {
           const SizedBox(height: 18),
           Text(
             query.trim().isEmpty
-                ? 'No saved terms in this view'
+                ? 'No terms match these filters'
                 : 'No terms matched "${query.trim()}"',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineSmall,
@@ -1027,7 +1055,7 @@ class _NoResults extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 430),
             child: Text(
               query.trim().isEmpty
-                  ? 'None of the terms in this collection are bookmarked yet. Save a term with its bookmark icon, or reset the filter to browse everything.'
+                  ? 'No terms in this view match the saved or understood filters yet. Bookmark or mark terms as understood, or reset the filters to browse everything.'
                   : 'We could not find that word or phrase in the glossary. Try a shorter keyword, check the spelling, or explore one of these popular terms.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
