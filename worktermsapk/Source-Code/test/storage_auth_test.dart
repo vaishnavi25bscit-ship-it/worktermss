@@ -106,6 +106,61 @@ void main() {
       expect(first['passwordHash'], isNot(second['passwordHash']));
     });
 
+    test('register and profile updates reject invalid input directly', () async {
+      await expectLater(
+        () => auth.register(name: 'A', email: 'a@example.com', password: 'StrongPass1'),
+        throwsA(isA<AuthException>()),
+      );
+      await expectLater(
+        () => auth.register(name: 'Meera', email: 'not-an-email', password: 'StrongPass1'),
+        throwsA(isA<AuthException>()),
+      );
+      await expectLater(
+        () => auth.register(name: 'Meera', email: 'meera@example.com', password: 'weak'),
+        throwsA(isA<AuthException>()),
+      );
+
+      final account = await auth.register(
+        name: 'Meera Sharma',
+        email: 'meera@example.com',
+        password: 'StrongPass1',
+      );
+      await expectLater(
+        () => auth.updateProfile(
+          userId: account.id,
+          name: ' ',
+          email: 'meera@example.com',
+        ),
+        throwsA(isA<AuthException>()),
+      );
+      await expectLater(
+        () => auth.updateProfile(
+          userId: account.id,
+          name: 'Meera Sharma',
+          email: 'broken',
+        ),
+        throwsA(isA<AuthException>()),
+      );
+      await expectLater(
+        () => auth.updateProfile(
+          userId: 'missing-user',
+          name: 'Meera Sharma',
+          email: 'meera@example.com',
+        ),
+        throwsA(isA<AuthException>()),
+      );
+
+      await auth.logout();
+      await expectLater(
+        () => auth.login(email: 'unknown@example.com', password: 'StrongPass1'),
+        throwsA(isA<AuthException>()),
+      );
+      await expectLater(
+        () => auth.login(email: 'meera@example.com', password: ''),
+        throwsA(isA<AuthException>()),
+      );
+    });
+
     test('updateProfile edits details and blocks email clashes', () async {
       final first = await auth.register(
         name: 'Meera Sharma',

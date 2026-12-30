@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:workterms/core/utils/validators.dart';
 import 'package:workterms/data/models/user_account.dart';
 
 class AuthException implements Exception {
@@ -56,6 +57,12 @@ class AuthService {
   }) async {
     final String cleanName = name.trim().replaceAll(RegExp(r'\s+'), ' ');
     final String cleanEmail = email.trim().toLowerCase();
+    final String? nameError = Validators.name(cleanName);
+    if (nameError != null) throw AuthException(nameError);
+    final String? emailError = Validators.email(cleanEmail);
+    if (emailError != null) throw AuthException(emailError);
+    final String? passwordError = Validators.password(password);
+    if (passwordError != null) throw AuthException(passwordError);
     final List<_StoredUser> users = _loadUsers();
 
     if (users.any((_StoredUser u) => u.email == cleanEmail)) {
@@ -89,7 +96,7 @@ class AuthService {
     final List<_StoredUser> users = _loadUsers();
     final int index = users.indexWhere((_StoredUser u) => u.email == cleanEmail);
 
-    if (index == -1) {
+    if (cleanEmail.isEmpty || password.isEmpty || index == -1) {
       // Use the same generic message for unknown email and wrong password so
       // the login form does not reveal which emails are registered.
       throw const AuthException('Incorrect email or password. Please try again.');
@@ -126,6 +133,10 @@ class AuthService {
   }) async {
     final String cleanName = name.trim().replaceAll(RegExp(r'\s+'), ' ');
     final String cleanEmail = email.trim().toLowerCase();
+    final String? nameError = Validators.name(cleanName);
+    if (nameError != null) throw AuthException(nameError);
+    final String? emailError = Validators.email(cleanEmail);
+    if (emailError != null) throw AuthException(emailError);
     final List<_StoredUser> users = _loadUsers();
     final int index = users.indexWhere((_StoredUser u) => u.id == userId);
     if (index == -1) {
