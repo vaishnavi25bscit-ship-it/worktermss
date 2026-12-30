@@ -258,6 +258,37 @@ void main() {
       expect(LearningController(LocalLearningRepository(storage)).searchHistory, isEmpty);
     });
 
+    test('glossary practice scores track best, latest and attempts', () async {
+      final LearningController learning =
+          LearningController(LocalLearningRepository(storage));
+      expect(learning.practiceBest, 0);
+      expect(learning.practiceLast, 0);
+      expect(learning.practiceAttempts, 0);
+
+      final bool firstBest = await learning.recordPracticeResult(6, 6);
+      expect(firstBest, isTrue);
+      expect(learning.practiceBest, 100);
+      expect(learning.practiceLast, 100);
+      expect(learning.practiceAttempts, 1);
+
+      final bool lowerBest = await learning.recordPracticeResult(3, 6);
+      expect(lowerBest, isFalse);
+      expect(learning.practiceBest, 100);
+      expect(learning.practiceLast, 50);
+      expect(learning.practiceAttempts, 2);
+
+      final LearningController reloaded =
+          LearningController(LocalLearningRepository(storage));
+      expect(reloaded.practiceBest, 100);
+      expect(reloaded.practiceLast, 50);
+      expect(reloaded.practiceAttempts, 2);
+
+      // Empty sessions are recorded safely without dividing by zero.
+      await reloaded.recordPracticeResult(0, 0);
+      expect(reloaded.practiceLast, 0);
+      expect(reloaded.practiceAttempts, 3);
+    });
+
     test('theme, notification preferences and quiz scores persist', () async {
       final LearningController learning = LearningController(LocalLearningRepository(storage));
       expect(learning.themeMode, ThemeMode.system);

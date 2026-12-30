@@ -29,6 +29,9 @@ class LearningController extends ChangeNotifier {
   int _quizBest = 0;
   int _quizAttempts = 0;
   int _quizLast = 0;
+  int _practiceBest = 0;
+  int _practiceAttempts = 0;
+  int _practiceLast = 0;
 
   ThemeMode get themeMode => _themeMode;
   bool get isDarkMode => _themeMode == ThemeMode.dark;
@@ -38,6 +41,9 @@ class LearningController extends ChangeNotifier {
   int get quizBest => _quizBest;
   int get quizAttempts => _quizAttempts;
   int get quizLast => _quizLast;
+  int get practiceBest => _practiceBest;
+  int get practiceAttempts => _practiceAttempts;
+  int get practiceLast => _practiceLast;
   Set<String> get bookmarks => Set<String>.unmodifiable(_bookmarks);
   Set<String> get mastered => Set<String>.unmodifiable(_mastered);
   Set<String> get readGuides => Set<String>.unmodifiable(_readGuides);
@@ -77,6 +83,9 @@ class LearningController extends ChangeNotifier {
     _quizBest = _repository.readInt(LearningKeys.quizBest) ?? 0;
     _quizAttempts = _repository.readInt(LearningKeys.quizAttempts) ?? 0;
     _quizLast = _repository.readInt(LearningKeys.quizLast) ?? 0;
+    _practiceBest = _repository.readInt(LearningKeys.practiceBest) ?? 0;
+    _practiceAttempts = _repository.readInt(LearningKeys.practiceAttempts) ?? 0;
+    _practiceLast = _repository.readInt(LearningKeys.practiceLast) ?? 0;
   }
 
   Future<void> setDailyReminder(bool value) async {
@@ -107,6 +116,23 @@ class LearningController extends ChangeNotifier {
     await _repository.writeInt(LearningKeys.quizBest, _quizBest);
     await _repository.writeInt(LearningKeys.quizLast, _quizLast);
     await _repository.writeInt(LearningKeys.quizAttempts, _quizAttempts);
+    notifyListeners();
+    return newBest;
+  }
+
+  /// Records a completed glossary practice session. Returns true on a new best.
+  Future<bool> recordPracticeResult(int correct, int total) async {
+    final int percent = total == 0 ? 0 : ((correct / total) * 100).round();
+    final bool newBest = percent > _practiceBest;
+    if (newBest) _practiceBest = percent;
+    _practiceLast = percent;
+    _practiceAttempts++;
+    await _repository.writeInt(LearningKeys.practiceBest, _practiceBest);
+    await _repository.writeInt(LearningKeys.practiceLast, _practiceLast);
+    await _repository.writeInt(
+      LearningKeys.practiceAttempts,
+      _practiceAttempts,
+    );
     notifyListeners();
     return newBest;
   }

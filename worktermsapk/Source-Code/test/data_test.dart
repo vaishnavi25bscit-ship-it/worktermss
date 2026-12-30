@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workterms/data/content/category_data.dart';
 import 'package:workterms/data/content/clause_data.dart';
 import 'package:workterms/data/content/glossary_data.dart';
+import 'package:workterms/data/content/glossary_practice_data.dart';
+import 'package:workterms/data/models/glossary_practice_question.dart';
 import 'package:workterms/data/content/guide_data.dart';
 import 'package:workterms/data/content/rights_awareness_data.dart';
 import 'package:workterms/data/content/employee_responsibilities_data.dart';
@@ -143,6 +145,48 @@ void main() {
         total += terms.length;
       }
       expect(total, kGlossaryTerms.length);
+    });
+  });
+
+  group('Interactive glossary practice data', () {
+    test('provides balanced questions across all six categories', () {
+      expect(kGlossaryPracticeQuestions.length, 18);
+      final Set<String> ids = kGlossaryPracticeQuestions
+          .map((GlossaryPracticeQuestion q) => q.id)
+          .toSet();
+      expect(ids.length, kGlossaryPracticeQuestions.length);
+
+      final Set<String> categoryIds =
+          kCategories.map((GlossaryCategory c) => c.id).toSet();
+      for (final String categoryId in categoryIds) {
+        final List<GlossaryPracticeQuestion> questions =
+            glossaryPracticeQuestionsForCategory(categoryId);
+        expect(questions.length, 3, reason: categoryId);
+        for (final GlossaryPracticeQuestion question in questions) {
+          expect(question.categoryId, categoryId);
+        }
+      }
+    });
+
+    test('every question has options, a valid answer and explanation', () {
+      for (final GlossaryPracticeQuestion question
+          in kGlossaryPracticeQuestions) {
+        expect(question.question.trim(), isNotEmpty, reason: question.id);
+        expect(question.options.length, greaterThanOrEqualTo(4),
+            reason: question.id);
+        expect(question.options.toSet().length, question.options.length,
+            reason: '${question.id} has duplicate options');
+        expect(question.correctIndex, inInclusiveRange(0, question.options.length - 1),
+            reason: question.id);
+        expect(question.correctOption.trim(), isNotEmpty, reason: question.id);
+        expect(question.explanation.trim(), isNotEmpty, reason: question.id);
+        expect(question.explanation.length, greaterThan(40),
+            reason: '${question.id} needs a useful explanation');
+        expect(termById(question.termId), isNotNull,
+            reason: '${question.id} links to missing term ${question.termId}');
+        expect(glossaryPracticeQuestionById(question.id)?.id, question.id);
+      }
+      expect(glossaryPracticeQuestionById('missing'), isNull);
     });
   });
 

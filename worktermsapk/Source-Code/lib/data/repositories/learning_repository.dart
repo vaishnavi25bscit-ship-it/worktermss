@@ -16,6 +16,9 @@ abstract final class LearningKeys {
   static const String quizBest = 'workterms.quiz_best';
   static const String quizAttempts = 'workterms.quiz_attempts';
   static const String quizLast = 'workterms.quiz_last';
+  static const String practiceBest = 'workterms.practice_best';
+  static const String practiceAttempts = 'workterms.practice_attempts';
+  static const String practiceLast = 'workterms.practice_last';
 }
 
 /// Contract for persisting learning progress, preferences and bookmarks.
