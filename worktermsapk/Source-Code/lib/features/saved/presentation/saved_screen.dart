@@ -53,6 +53,53 @@ class _SavedScreenState extends State<SavedScreen> {
     setState(() => _query = '');
   }
 
+  Future<void> _confirmClearAll(
+    BuildContext context,
+    LearningController learning,
+    int total,
+  ) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          title: const Text('Clear all saved items?'),
+          content: Text(
+            'This removes all $total bookmarked terms, guides and clauses from this device. Learning progress and scores stay saved.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Keep saved'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: dialogContext.palette.danger,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Clear all'),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true) return;
+    await learning.clearBookmarks();
+    if (!context.mounted) return;
+    _clearSearch();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('All saved items cleared.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppPalette p = context.palette;
@@ -154,7 +201,24 @@ class _SavedScreenState extends State<SavedScreen> {
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 8),
+                            if (total > 0)
+                              TextButton.icon(
+                                onPressed: () =>
+                                    _confirmClearAll(context, learning, total),
+                                icon: const Icon(
+                                  Icons.delete_sweep_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Clear'),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: p.danger,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(width: 4),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 12,

@@ -231,6 +231,29 @@ class LearningController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Clears every saved bookmark, or only one kind when [kind] is given.
+  Future<void> clearBookmarks({BookmarkKind? kind}) async {
+    if (kind == null) {
+      _bookmarks.clear();
+    } else {
+      final String prefix = switch (kind) {
+        BookmarkKind.term => '',
+        BookmarkKind.guide => 'guide:',
+        BookmarkKind.clause => 'clause:',
+      };
+      if (kind == BookmarkKind.term) {
+        _bookmarks.removeWhere(
+          (String entry) =>
+              !entry.startsWith('guide:') && !entry.startsWith('clause:'),
+        );
+      } else {
+        _bookmarks.removeWhere((String entry) => entry.startsWith(prefix));
+      }
+    }
+    await _repository.writeList(LearningKeys.bookmarks, _bookmarks);
+    notifyListeners();
+  }
+
   Future<void> toggleMastered(String id) async {
     if (_mastered.contains(id)) {
       _mastered.remove(id);

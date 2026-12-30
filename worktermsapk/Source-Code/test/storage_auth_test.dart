@@ -344,6 +344,35 @@ void main() {
       expect(reloaded.practiceAttempts, 3);
     });
 
+    test('clearBookmarks removes all bookmarks or a single kind only', () async {
+      final LearningController learning =
+          LearningController(LocalLearningRepository(storage));
+      await learning.toggleBookmark('ctc');
+      await learning.toggleBookmark('notice-period');
+      await learning.toggleBookmark('right-wages', kind: BookmarkKind.guide);
+      await learning.toggleBookmark('clause-probation',
+          kind: BookmarkKind.clause);
+
+      await learning.clearBookmarks(kind: BookmarkKind.guide);
+      expect(learning.isBookmarked('right-wages', kind: BookmarkKind.guide),
+          isFalse);
+      expect(learning.isBookmarked('ctc'), isTrue);
+      expect(learning.isBookmarked('clause-probation',
+          kind: BookmarkKind.clause), isTrue);
+
+      final LearningController reloaded =
+          LearningController(LocalLearningRepository(storage));
+      expect(reloaded.isBookmarked('right-wages', kind: BookmarkKind.guide),
+          isFalse);
+      expect(reloaded.isBookmarked('ctc'), isTrue);
+
+      await reloaded.clearBookmarks();
+      expect(reloaded.bookmarks, isEmpty);
+      final LearningController afterClear =
+          LearningController(LocalLearningRepository(storage));
+      expect(afterClear.bookmarks, isEmpty);
+    });
+
     test('resetLearningProgress clears activity but keeps bookmarks and settings',
         () async {
       final LearningController learning =
