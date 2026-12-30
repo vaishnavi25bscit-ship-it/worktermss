@@ -28,7 +28,9 @@ class SavedScreen extends StatefulWidget {
 }
 
 class _SavedScreenState extends State<SavedScreen> {
+  final TextEditingController _searchController = TextEditingController();
   int _filter = 0;
+  String _query = '';
 
   static const List<String> _filters = <String>[
     'All',
@@ -36,6 +38,20 @@ class _SavedScreenState extends State<SavedScreen> {
     'Rights & Duties',
     'Clauses',
   ];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  bool _matches(String haystack, String query) =>
+      haystack.toLowerCase().contains(query);
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() => _query = '');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,8 +75,41 @@ class _SavedScreenState extends State<SavedScreen> {
         .whereType<AgreementClause>()
         .toList(growable: false);
 
+    final String query = _query.trim().toLowerCase();
+    final List<GlossaryTerm> filteredTerms = query.isEmpty
+        ? savedTerms
+        : savedTerms
+            .where((GlossaryTerm term) => _matches(
+                  '${term.term} ${term.simpleExplanation} ${term.definition} '
+                  '${categoryById(term.categoryId).name}',
+                  query,
+                ))
+            .toList(growable: false);
+    final List<GuideTopic> filteredGuides = query.isEmpty
+        ? savedGuides
+        : savedGuides
+            .where((GuideTopic guide) => _matches(
+                  '${guide.title} ${guide.summary} ${guide.category}',
+                  query,
+                ))
+            .toList(growable: false);
+    final List<AgreementClause> filteredClauses = query.isEmpty
+        ? savedClauses
+        : savedClauses
+            .where((AgreementClause clause) => _matches(
+                  '${clause.title} ${clause.simpleMeaning} ${clause.example}',
+                  query,
+                ))
+            .toList(growable: false);
+
     final int total =
         savedTerms.length + savedGuides.length + savedClauses.length;
+    final int visibleCount = (_filter == 0 || _filter == 1
+            ? filteredTerms.length
+            : 0) +
+        (_filter == 0 || _filter == 2 ? filteredGuides.length : 0) +
+        (_filter == 0 || _filter == 3 ? filteredClauses.length : 0);
+    final bool hasQuery = query.isNotEmpty;
     final bool showTerms = _filter == 0 || _filter == 1;
     final bool showGuides = _filter == 0 || _filter == 2;
     final bool showClauses = _filter == 0 || _filter == 3;
@@ -204,6 +253,23 @@ class _SavedScreenState extends State<SavedScreen> {
                           }),
                         ),
                       ),
+                      if (total > 0) ...<Widget>[
+                        const SizedBox(height: 14),
+                        _SavedSearchBox(
+                          controller: _searchController,
+                          hasQuery: hasQuery,
+                          onChanged: (String value) =>
+                              setState(() => _query = value),
+                          onClear: _clearSearch,
+                        ),
+                        if (hasQuery) ...<Widget>[
+                          const SizedBox(height: 9),
+                          Text(
+                            '$visibleCount ${visibleCount == 1 ? 'match' : 'matches'} for "${_query.trim()}"',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ],
                       const SizedBox(height: 20),
                     ],
                   ),
@@ -240,6 +306,18 @@ class _SavedScreenState extends State<SavedScreen> {
                 ),
               ),
             )
+          else if (hasQuery && visibleCount == 0)
+            SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1140),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: _SavedNoMatches(query: _query.trim(), onClear: _clearSearch),
+                  ),
+                ),
+              ),
+            )
           else
             SliverToBoxAdapter(
               child: Center(
@@ -250,44 +328,44 @@ class _SavedScreenState extends State<SavedScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        if (showTerms && savedTerms.isNotEmpty) ...<Widget>[
+                        if (showTerms && filteredTerms.isNotEmpty) ...<Widget>[
                           _GroupLabel(
                             icon: Icons.menu_book_rounded,
                             label: 'Glossary terms',
-                            count: savedTerms.length,
+                            count: filteredTerms.length,
                           ),
                           const SizedBox(height: 10),
-                          for (int i = 0; i < savedTerms.length; i++) ...<Widget>[
-                            _SavedTermTile(term: savedTerms[i]),
-                            if (i != savedTerms.length - 1)
+                          for (int i = 0; i < filteredTerms.length; i++) ...<Widget>[
+                            _SavedTermTile(term: filteredTerms[i]),
+                            if (i != filteredTerms.length - 1)
                               const SizedBox(height: 10),
                           ],
                           const SizedBox(height: 22),
                         ],
-                        if (showGuides && savedGuides.isNotEmpty) ...<Widget>[
+                        if (showGuides && filteredGuides.isNotEmpty) ...<Widget>[
                           _GroupLabel(
                             icon: Icons.verified_user_rounded,
                             label: 'Rights & responsibilities',
-                            count: savedGuides.length,
+                            count: filteredGuides.length,
                           ),
                           const SizedBox(height: 10),
-                          for (int i = 0; i < savedGuides.length; i++) ...<Widget>[
-                            _SavedGuideTile(topic: savedGuides[i]),
-                            if (i != savedGuides.length - 1)
+                          for (int i = 0; i < filteredGuides.length; i++) ...<Widget>[
+                            _SavedGuideTile(topic: filteredGuides[i]),
+                            if (i != filteredGuides.length - 1)
                               const SizedBox(height: 10),
                           ],
                           const SizedBox(height: 22),
                         ],
-                        if (showClauses && savedClauses.isNotEmpty) ...<Widget>[
+                        if (showClauses && filteredClauses.isNotEmpty) ...<Widget>[
                           _GroupLabel(
                             icon: Icons.balance_rounded,
                             label: 'Agreement clauses',
-                            count: savedClauses.length,
+                            count: filteredClauses.length,
                           ),
                           const SizedBox(height: 10),
-                          for (int i = 0; i < savedClauses.length; i++) ...<Widget>[
-                            _SavedClauseTile(clause: savedClauses[i]),
-                            if (i != savedClauses.length - 1)
+                          for (int i = 0; i < filteredClauses.length; i++) ...<Widget>[
+                            _SavedClauseTile(clause: filteredClauses[i]),
+                            if (i != filteredClauses.length - 1)
                               const SizedBox(height: 10),
                           ],
                           const SizedBox(height: 22),
@@ -299,6 +377,118 @@ class _SavedScreenState extends State<SavedScreen> {
               ),
             ),
           const SliverToBoxAdapter(child: SizedBox(height: 36)),
+        ],
+      ),
+    );
+  }
+}
+
+class _SavedSearchBox extends StatelessWidget {
+  const _SavedSearchBox({
+    required this.controller,
+    required this.hasQuery,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  final TextEditingController controller;
+  final bool hasQuery;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: p.border),
+      ),
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontSize: 13.5,
+          fontWeight: FontWeight.w500,
+          color: p.textPrimary,
+        ),
+        decoration: InputDecoration(
+          hintText: 'Search your saved terms, guides and clauses…',
+          prefixIcon: const Padding(
+            padding: EdgeInsets.only(left: 6, right: 2),
+            child: Icon(Icons.search_rounded, size: 21),
+          ),
+          suffixIcon: hasQuery
+              ? IconButton(
+                  tooltip: 'Clear saved search',
+                  onPressed: onClear,
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                )
+              : null,
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+        ),
+      ),
+    );
+  }
+}
+
+class _SavedNoMatches extends StatelessWidget {
+  const _SavedNoMatches({required this.query, required this.onClear});
+
+  final String query;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: p.border),
+      ),
+      child: Column(
+        children: <Widget>[
+          Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              color: p.surfaceAlt,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.search_off_rounded,
+              size: 32,
+              color: p.textMuted,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'No saved items match "$query"',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 7),
+          Text(
+            'Try a shorter word, a different term, or clear the search to see everything you saved.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: onClear,
+            icon: const Icon(Icons.restart_alt_rounded, size: 18),
+            label: const Text('Clear search'),
+          ),
         ],
       ),
     );
